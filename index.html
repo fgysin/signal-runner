@@ -2,8 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Signal Runner</title>
+<meta name="claude:search" content="A browser jump and run platformer drawn entirely in small flickering glyphs, like falling matrix code. You run and jump through eighteen levels across six biomes that drift from clean code into eerie, glitching horror. Play with the keyboard or on-screen touch controls on a phone held sideways.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -96,12 +101,48 @@ kbd{font-family:inherit;border:1px solid var(--glow);border-radius:3px;padding:0
 #banner b{display:block;font-weight:600;font-size:clamp(16px,3vw,30px);letter-spacing:.06em;color:var(--hud);text-shadow:0 0 12px var(--glow)}
 #banner span{display:inline-block;margin-top:.4em;font-size:clamp(10px,1.5vw,14px);color:var(--hud);background:rgba(0,0,0,.6);padding:.2em .7em}
 footer{text-align:center;font-size:12px;color:var(--muted);padding:0 12px 10px}
-#pad{display:none;justify-content:space-between;padding:0 16px 14px;gap:12px}
-.coarse #pad{display:flex}
 .coarse footer{display:none}
-#pad div{display:flex;gap:12px}
-#pad button{width:64px;height:56px;font-size:22px;font-family:inherit;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none}
-#pad button:active{background:rgba(61,255,122,.15)}
+/* phones and tablets */
+.coarse,.coarse body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.coarse body{height:100dvh;background:#000}
+.coarse main{padding:0}
+.coarse canvas{box-shadow:none}
+.coarse #menuBtn,.coarse .hbtn{padding:.5em .8em;font-size:1em}
+#pad{display:none;position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;justify-content:space-between;align-items:flex-end;
+  padding:0 max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.coarse.ingame #pad{display:flex}
+#dpad{pointer-events:auto;touch-action:none;display:flex;width:144px;height:70px;border:1px solid rgba(255,255,255,.3);border-radius:14px;background:rgba(255,255,255,.04);overflow:hidden}
+#dpad span{flex:1;display:flex;align-items:center;justify-content:center;font-size:26px;color:rgba(255,255,255,.7)}
+#dpad span + span{border-left:1px solid rgba(255,255,255,.2)}
+#dpad[data-dir="l"] .l,#dpad[data-dir="r"] .r{background:rgba(255,255,255,.18);color:#fff}
+#pad .acts{order:1;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#dpad{order:2}
+#pad .acts .row{display:flex;flex-direction:column;gap:8px}
+#pad button{pointer-events:auto;touch-action:none;width:58px;height:44px;font-size:20px;font-family:inherit;color:rgba(255,255,255,.75);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:0}
+#pad button.jump{width:76px;height:76px;font-size:28px;border-radius:50%}
+#pad button.down{background:rgba(255,255,255,.2);color:#fff}
+#pad button[hidden]{display:none}
+#rotate{display:none;position:fixed;inset:0;z-index:20;background:#000;color:#bfffd0;flex-direction:column;align-items:center;justify-content:center;gap:.8em;text-align:center;padding:2em;font-size:16px}
+#rotate b{font-size:56px;line-height:1;color:#3dff7a;text-shadow:0 0 14px #3dff7a;display:inline-block;animation:turn 2.4s ease-in-out infinite}
+#rotate small{opacity:.7}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media (orientation:portrait){.coarse #rotate{display:flex}}
+.howto.touch{display:none}
+.coarse .howto.keys{display:none}
+.coarse .howto.touch{display:grid}
+@media (max-height:520px){
+  #title{gap:.25em;padding:.6em}
+  .view{gap:.35em}
+  #menuView h1{font-size:clamp(18px,3.6vw,30px)!important;margin-bottom:.35em!important}
+  .howto{grid-template-columns:auto auto auto auto;gap:.2em .8em}
+  .note{display:none}
+  #menuView #modes{margin-bottom:.4em}
+  #modes{gap:.3em}
+  #modes button{padding:.25em .7em}
+  #selView h2{margin-bottom:.4em!important}
+  #selView #select{margin-bottom:.5em;gap:.3em .5em}
+  .tag{margin:.6em 0 .8em!important}
+}
 @media (prefers-reduced-motion: reduce){.overlay .go{animation:none}#banner{transition:none}}
 </style>
 </head>
@@ -109,7 +150,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 12px 10px}
 <main id="main">
   <div id="stage">
     <canvas id="c" tabindex="0" aria-label="Signal Runner game screen"></canvas>
-    <div id="hud"><span class="hl"><button id="menuBtn" type="button" aria-label="Back to start screen" hidden>⟲ Menu</button><button id="soundBtn" class="hbtn" type="button" aria-pressed="true">♪ Sound on</button><span id="hudL"></span></span><span id="hudR"></span></div>
+    <div id="hud"><span class="hl"><button id="menuBtn" type="button" aria-label="Back to start screen" hidden>⟲ Menu</button><button id="soundBtn" class="hbtn" type="button" aria-pressed="true">♪ Sound on</button><button id="fsBtn" class="hbtn" type="button" aria-label="Full screen" hidden>⛶</button><span id="hudL"></span></span><span id="hudR"></span></div>
     <div id="banner"><b id="bannerT"></b><span id="bannerS"></span></div>
     <div class="overlay" id="title">
       <div id="splash" class="view">
@@ -121,7 +162,13 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 12px 10px}
       </div>
       <div id="menuView" class="view" hidden>
         <h1>Signal Runner</h1>
-        <div class="howto">
+        <div class="howto touch">
+          <span><kbd>▲</kbd></span><span>jump (left thumb) – hold for higher</span>
+          <span><kbd>◀</kbd> <kbd>▶</kbd></span><span>run (right thumb) – slide</span>
+          <span><kbd>⇢</kbd></span><span>dash (from level 3-3)</span>
+          <span><kbd>▼</kbd></span><span>drop through ledges</span>
+        </div>
+        <div class="howto keys">
           <span><kbd>←</kbd> <kbd>→</kbd></span><span>run</span>
           <span><kbd>Space</kbd></span><span>jump – hold for higher</span>
           <span><kbd>↓</kbd></span><span>drop through ledges</span>
@@ -164,16 +211,21 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:0 12px 10px}
   </div>
 </main>
 <div id="pad">
-  <div><button data-k="l" aria-label="Run left">◀</button><button data-k="r" aria-label="Run right">▶</button></div>
-  <div><button data-k="d" aria-label="Drop through ledge">▼</button><button data-k="x" aria-label="Dash">⇢</button><button data-k="j" aria-label="Jump">▲</button></div>
+  <div id="dpad" role="group" aria-label="Run left or right"><span class="l">◀</span><span class="r">▶</span></div>
+  <div class="acts"><div class="row"><button type="button" data-k="x" id="padX" aria-label="Dash">⇢</button><button type="button" data-k="d" aria-label="Drop through ledge">▼</button></div><button type="button" data-k="j" class="jump" aria-label="Jump">▲</button></div>
 </div>
+<div id="rotate"><b>▯</b><p>Turn your phone sideways to play</p><small id="rotFs"></small></div>
 <footer>Click the screen first if the keys don’t respond.</footer>
 
 <script>
 (() => {
 'use strict';
+const COARSE = matchMedia('(pointer: coarse)').matches || (matchMedia('(hover: none)').matches && navigator.maxTouchPoints > 0);
+if (COARSE) document.documentElement.classList.add('coarse'), document.body.classList.add('coarse');
+let portrait = false;
 const TILE = 15, SUB = 3, CELL = 5, ROWS = 27, VW = 48;
-const W = VW * TILE, H = ROWS * TILE, SC = VW * SUB, CR = ROWS * SUB;
+let W = VW * TILE, SC = VW * SUB;
+const H = ROWS * TILE, CR = ROWS * SUB;
 
 // ---------- zalgo ----------
 const ZU = [..."\u030d\u030e\u0304\u0305\u033f\u0311\u0306\u0310\u0352\u0357\u0351\u0307\u0308\u030a\u0342\u0343\u0344\u034a\u034b\u034c\u0303\u0302\u030c\u0350\u0300\u0301\u030b\u030f\u0312\u0313\u0314\u033d\u0309\u0363\u0364\u0365\u0366\u0367\u0368\u0369\u036a\u036b\u036c\u036d\u036e\u036f\u033e\u035b\u0346\u031a"];
@@ -647,7 +699,8 @@ function buildAtlas() {
 }
 function resize() {
   const r = mainEl.getBoundingClientRect();
-  const aw = Math.max(200, r.width - 24), ah = Math.max(120, r.height - 24);
+  const m = COARSE ? 0 : 24, aw = Math.max(200, r.width - m), ah = Math.max(120, r.height - m);
+  if (COARSE) { const cols = Math.max(VW, Math.min(100, Math.floor(H * aw / ah / TILE))); W = cols * TILE; SC = cols * SUB; }
   const scale = Math.min(aw / W, ah / H);
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.style.width = Math.floor(W * scale) + 'px';
@@ -2933,7 +2986,15 @@ function drawMirage() {
 // ---------- HUD ----------
 const hudL = document.getElementById('hudL'), hudR = document.getElementById('hudR');
 let lastL = '', lastR = '', hudZt = 0;
+const padX = document.getElementById('padX'), msgGoEl = document.getElementById('msgGo'), crGoEl = document.getElementById('crGo');
 function hud() {
+  if (COARSE) {
+    document.body.classList.toggle('ingame', ['play', 'dead', 'tip', 'fake', 'decomp'].includes(state));
+    padX.hidden = !AB.dash;
+    fsBtn.hidden = !fsOk() || !!document.fullscreenElement;
+    if (msgGoEl.textContent.startsWith('Press Space')) msgGoEl.textContent = msgGoEl.textContent.replace('Press Space', 'Tap');
+    if (crGoEl.textContent.startsWith('Press Space')) crGoEl.textContent = crGoEl.textContent.replace('Press Space', 'Tap');
+  }
   menuBtn.hidden = state === 'title' || state === 'credits' || state === 'victory';
   let L = '', R = '';
   if (state !== 'title') {
@@ -2959,7 +3020,7 @@ function frame(now) {
   if (d > 0.1) d = 0.1;
   t += d;
   updBackground(d);
-  acc += d;
+  if (portrait) { acc = 0; K.l = K.r = K.j = false; } else acc += d;
   while (acc >= DT) { step(DT); acc -= DT; }
   render(); hud();
   requestAnimationFrame(frame);
@@ -3039,7 +3100,7 @@ function chooseMode(i) {
 modeBtns.forEach((b, k) => { b.addEventListener('click', () => { audioInit(); chooseMode(k); }); b.addEventListener('mouseenter', () => setMode(k)); });
 document.getElementById('creditsBtn').addEventListener('click', () => { audioInit(); startVictory(true); cv.focus(); });
 document.getElementById('backBtn').addEventListener('click', () => { setView('modes'); });
-document.getElementById('splash').addEventListener('pointerdown', () => { audioInit(); setView('modes'); });
+document.getElementById('splash').addEventListener('pointerdown', () => { audioInit(); enterFS(); setView('modes'); });
 document.getElementById('splash').style.pointerEvents = 'auto';
 setMode(0); setView('splash');
 addEventListener('resize', sizeLogo);
@@ -3088,21 +3149,54 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = keyMap[e.key]; if (k) { if (k !== 'x') e.preventDefault(); release(k); } });
 addEventListener('blur', () => { K.l = K.r = K.j = false; });
-cv.addEventListener('pointerdown', () => { cv.focus(); if (state === 'title' && titleView === 'splash') { audioInit(); setView('modes'); return; } if (state === 'tip') { dismissTip(); return; } if (state === 'credits') { goTitle(true); return; } if (document.body.classList.contains('coarse') && (state === 'clear' || state === 'final' || state === 'victory')) { press('j'); release('j'); } });
+cv.addEventListener('pointerdown', () => { cv.focus(); if (state === 'title' && titleView === 'splash') { audioInit(); setView('modes'); return; } if (state === 'tip') { dismissTip(); return; } if (state === 'credits') { goTitle(true); return; } if (COARSE && (state === 'clear' || state === 'final' || state === 'victory')) { press('j'); release('j'); } });
 
-if (matchMedia('(pointer: coarse)').matches) {
-  document.body.classList.add('coarse');
-
-}
+// ---------- touch controls ----------
 document.querySelectorAll('#pad button').forEach(b => {
   const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(k); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => release(k)));
+  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) {} b.classList.add('down'); press(k); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => b.addEventListener(ev, () => { b.classList.remove('down'); release(k); }));
 });
+const dpad = document.getElementById('dpad');
+let dpId = null;
+function dpSet(x) {
+  const r = dpad.getBoundingClientRect(), k = x < r.left + r.width / 2 ? 'l' : 'r', o = k === 'l' ? 'r' : 'l';
+  if (K[o]) release(o);
+  if (!K[k]) press(k);
+  dpad.dataset.dir = k;
+}
+dpad.addEventListener('pointerdown', e => { e.preventDefault(); dpId = e.pointerId; try { dpad.setPointerCapture(e.pointerId); } catch (er) {} dpSet(e.clientX); });
+dpad.addEventListener('pointermove', e => { if (e.pointerId === dpId) dpSet(e.clientX); });
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => dpad.addEventListener(ev, e => { if (e.pointerId !== dpId) return; dpId = null; release('l'); release('r'); dpad.dataset.dir = ''; }));
+document.getElementById('pad').addEventListener('contextmenu', e => e.preventDefault());
+// full screen and landscape where the browser allows it
+const fsBtn = document.getElementById('fsBtn');
+const fsOk = () => !!(document.fullscreenEnabled && document.documentElement.requestFullscreen);
+function enterFS() {
+  if (!COARSE || !fsOk() || document.fullscreenElement) return;
+  try {
+    document.documentElement.requestFullscreen({navigationUI: 'hide'}).then(() => {
+      try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (er) {}
+    }).catch(() => {});
+  } catch (er) {}
+}
+fsBtn.addEventListener('click', () => { audioInit(); enterFS(); cv.focus(); });
+document.getElementById('rotate').addEventListener('pointerdown', () => { audioInit(); enterFS(); });
+document.getElementById('rotFs').textContent = COARSE && fsOk() ? 'or tap here for full screen' : '';
+function onLayout() { portrait = COARSE && innerHeight > innerWidth; resize(); sizeLogo(); }
+addEventListener('orientationchange', () => setTimeout(onLayout, 250));
+document.addEventListener('fullscreenchange', () => setTimeout(onLayout, 100));
+if (window.visualViewport) visualViewport.addEventListener('resize', onLayout);
+// home-screen install on the public site
+if (/github\.io$/.test(location.hostname)) {
+  const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
+  add('manifest', 'manifest.webmanifest'); add('apple-touch-icon', 'icon-192.png'); add('icon', 'icon-192.png');
+}
 
-addEventListener('resize', resize);
+addEventListener('resize', onLayout);
 loadLevel(0);
 document.getElementById('banner').classList.remove('show');
+portrait = COARSE && innerHeight > innerWidth;
 resize();
 sizeLogo();
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeLogo);
