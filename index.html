@@ -3100,7 +3100,7 @@ function chooseMode(i) {
 modeBtns.forEach((b, k) => { b.addEventListener('click', () => { audioInit(); chooseMode(k); }); b.addEventListener('mouseenter', () => setMode(k)); });
 document.getElementById('creditsBtn').addEventListener('click', () => { audioInit(); startVictory(true); cv.focus(); });
 document.getElementById('backBtn').addEventListener('click', () => { setView('modes'); });
-document.getElementById('splash').addEventListener('pointerdown', () => { audioInit(); enterFS(); setView('modes'); });
+document.getElementById('splash').addEventListener('pointerdown', () => { audioInit(); setView('modes'); });
 document.getElementById('splash').style.pointerEvents = 'auto';
 setMode(0); setView('splash');
 addEventListener('resize', sizeLogo);
@@ -3181,7 +3181,10 @@ function enterFS() {
   } catch (er) {}
 }
 fsBtn.addEventListener('click', () => { audioInit(); enterFS(); cv.focus(); });
-document.getElementById('rotate').addEventListener('pointerdown', () => { audioInit(); enterFS(); });
+// browsers only allow full screen when a finger is lifted (pointerup / click), never on touch-down
+const FS_STATES = ['title', 'tip', 'clear', 'final', 'credits', 'victory'];
+document.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse' && (FS_STATES.includes(state) || portrait)) { audioInit(); enterFS(); } }, true);
+document.addEventListener('click', () => { if (FS_STATES.includes(state) || portrait) enterFS(); }, true);
 document.getElementById('rotFs').textContent = COARSE && fsOk() ? 'or tap here for full screen' : '';
 function onLayout() { portrait = COARSE && innerHeight > innerWidth; resize(); sizeLogo(); }
 addEventListener('orientationchange', () => setTimeout(onLayout, 250));
